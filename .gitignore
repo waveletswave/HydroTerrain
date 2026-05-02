@@ -1,0 +1,41 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+.pytest_cache/
+.coverage
+.tox/
+
+# ---- Virtual environment (don't push, recreate locally) ----
+.venv/
+venv/
+env/
+
+# ---- Build artifacts ----
+build/
+dist/
+docs/_build/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---- DHSVM model outputs (TOO LARGE for GitHub, regenerate locally) ----
+runs_outputs/
+**/output/
+*.bin
+*.nc
+
+# ---- BUT keep small text/binary configuration files ----
+!runs_setup/*.dhs
+!hydroterrain/io/test_data/*.bin
+!benchmarks/results_*.json
+
+# ---- Mac thumbnails / metadata in figures ----
+figures/.DS_Store
+figures/**/.DS_Store

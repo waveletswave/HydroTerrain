@@ -1,0 +1,45 @@
+[
+  {
+    "size": "small  (T=12, AR-grid)",
+    "shape": [12, 55, 72],
+    "machine": "Apple Silicon, 8 threads, MEM_CEIL_GB=4.0",
+    "time_ms": {
+      "numpy": 0.05,
+      "loop": 4.84,
+      "numba": 0.03
+    },
+    "speedups": {
+      "loop_vs_numpy": 106.5,
+      "numba_vs_numpy": 1.65
+    }
+  },
+  {
+    "size": "medium (T=10000, AR-grid)",
+    "shape": [10000, 55, 72],
+    "machine": "Apple Silicon, 8 threads, MEM_CEIL_GB=4.0",
+    "time_ms": {
+      "numpy": 32.95,
+      "loop": 4049.26,
+      "numba": 18.17
+    },
+    "speedups": {
+      "loop_vs_numpy": 122.9,
+      "numba_vs_numpy": 1.81
+    }
+  },
+  {
+    "size": "large  (T=5000, 4x AR-grid)",
+    "shape": [5000, 200, 300],
+    "machine": "Apple Silicon, 8 threads, MEM_CEIL_GB=4.0",
+    "time_ms": {
+      "numpy": 264.80,
+      "loop": null,
+      "numba": 91.84
+    },
+    "speedups": {
+      "loop_vs_numpy": null,
+      "numba_vs_numpy": 2.88
+    },
+    "note": "loop skipped (would take several minutes to confirm slowdown)"
+  }
+]

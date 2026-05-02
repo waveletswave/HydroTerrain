@@ -1,0 +1,22 @@
+
+  ********************************               Depth
+  Runoff Final Mass Balance                        mm
+  ********************************        ------------
+  Total Inflow ...................        5428.356
+      Precip/Inflow ..............        5434.342
+      SnowVaporFlux ..............        -5.986
+  Total Outflow ..................        5018.924
+      ET .........................        2871.067
+      ChannelInt .................        2147.857
+      RoadInt ....................        0.000
+  Storage Change .................        409.371
+      Initial Storage ............        606.150
+      Final Storage ..............        1015.520
+          Final SWQ ..............        0.000
+          Final Soil Moisture ....        1014.110
+          Final Surface ..........        1.411
+          Final Road Surface .....        0.000
+
+  Mass added to glacier ..........        0.000
+  ******************************************************
+  Mass Error (mm).................        -0.062

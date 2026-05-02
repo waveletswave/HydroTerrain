@@ -1,0 +1,54 @@
+# scenarios.yaml — declares all DHSVM scenarios for the HydroTerrain toolkit.
+#
+# Each scenario points to:
+#   - output_dir:  where DHSVM writes its outputs
+#   - prefix:      the filename prefix DHSVM uses for this scenario
+#   - basin:       short basin code (used for grouping in figures)
+#   - depth:       soil-depth treatment (uniform_2m or variable)
+#
+# The reader will glob for files matching:
+#     {output_dir}/{prefix}{suffix}
+# where suffix is one of: Aggregated.Values, saturation_extent.txt,
+# Streamflow.Only, Stream.Flow, Mass.Balance, Mass.Final.Balance,
+# Map.Soil.TableDepth.bin
+
+# Project root — all relative paths resolve from here.
+# (When loading, you can override this from Python or CLI.)
+project_root: /Users/benthosyy/Desktop/NEXRAD/SEED
+
+scenarios:
+  AR_unif:
+    basin: AR
+    depth: uniform_2m
+    output_dir: runs/AR_unif
+    prefix: AR_Sunif
+    grid:
+      ny: 55
+      nx: 72
+
+  AR_var:
+    basin: AR
+    depth: variable
+    output_dir: runs/AR_var
+    prefix: AR_Svar
+    grid:
+      ny: 55
+      nx: 72
+
+  CA_unif:
+    basin: CA
+    depth: uniform_2m
+    output_dir: runs/CA_unif
+    prefix: CA_Sunif
+    grid:
+      ny: 74
+      nx: 82
+
+  CA_var:
+    basin: CA
+    depth: variable
+    output_dir: runs/CA_var
+    prefix: CA_Svar
+    grid:
+      ny: 74
+      nx: 82

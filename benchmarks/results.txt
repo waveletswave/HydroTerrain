@@ -1,0 +1,22 @@
+======================================================================
+Saturation-frequency kernel benchmark
+  Numba available: True
+  Memory ceiling per cube: 4.0 GB
+======================================================================
+
+--- small  (T=12, AR-grid)  shape=(12, 55, 72)  size=0.2 MB ---
+  numpy   :      0.05 ms
+  loop    :      4.95 ms   (slowdown vs numpy: 106.1x)
+  numba   :      0.07 ms   (speedup vs numpy: 0.66x)
+
+--- medium (T=10000, AR-grid)  shape=(10000, 55, 72)  size=158.4 MB ---
+  numpy   :     32.98 ms
+  loop    :   3970.92 ms   (slowdown vs numpy: 120.4x)
+  numba   :     20.49 ms   (speedup vs numpy: 1.61x)
+
+--- large  (T=5000, 4x AR-grid)  shape=(5000, 200, 300)  size=1200.0 MB ---
+  numpy   :    265.29 ms
+  loop    : skipped (would take several minutes)
+  numba   :    104.19 ms   (speedup vs numpy: 2.55x)
+
+Results written to: /Users/benthosyy/Desktop/NEXRAD/SEED/benchmarks/results.json
