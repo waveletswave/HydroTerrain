@@ -1,76 +1,36 @@
 # HydroTerrain
 
-**Diagnostic toolkit for DHSVM hydrologic outputs.**
-Built for CEE 690 (Software Engineering for Spatial Data Analysis), Spring 2026.
-
-[![tests](https://img.shields.io/badge/tests-66%20passing-green)](#tests)
-[![python](https://img.shields.io/badge/python-3.10%2B-blue)]()
-[![hpc](https://img.shields.io/badge/HPC-Numba%20parallel-orange)](#performance)
-
----
+A Python toolkit for post-processing DHSVM (Distributed Hydrology Soil Vegetation Model) outputs at the level of internal hydrologic state, not just outlet discharge. Built as the final project for CEE 690 (Software Engineering for Spatial Data Analysis), Duke, Spring 2026.
 
 ## What it does
 
-Reads DHSVM time-series and spatial-map outputs and produces VSA-style
-hydrologic diagnostics: water-balance partitioning, flow-duration
-curves, storage-discharge hysteresis, and per-cell saturation-frequency
-maps. Originally built to investigate the *terrain-signal recovery*
-puzzle from
-[the April 4 report](Resolving_Terrain_Mismatch_Song_2026_04_04.pdf):
-why does outlet discharge not distinguish uniform-2m from variable
-soil depth, even though internal hydrologic states clearly do?
+DHSVM writes its outputs as a heterogeneous mix of dated text tables, fixed-width logs, and headerless binary cubes. HydroTerrain wraps the file-format quirks behind tested reader classes and assembles four diagnostic views from them: monthly water balance, flow duration curves, storage--discharge hysteresis, and per-cell saturation frequency.
 
-## Quick start
+It was built around a specific question: do internal hydrologic states (saturation extent, water-table depth, storage--discharge dynamics) distinguish between two soil-depth treatments — a uniform 2 m column and a PNNL terrain-coevolved depth field — even when the outlet flow duration curves don't? The toolkit answers that question for one paired Southern Appalachian basin set, but the same diagnostic pipeline applies to any DHSVM scenario comparison.
+
+## Install and run
 
 ```bash
-git clone <repo>
-cd SEED
+git clone https://github.com/waveletswave/HydroTerrain.git
+cd HydroTerrain
 python3 -m venv .venv && source .venv/bin/activate
-
 pip install -e ".[dev,hpc]"
-python -m pytest                       # 66 tests, ~3.5 s
-
-# Generate the 4-panel time-series comparison
-python -m hydroterrain compare \
-    --scenario-unif AR_unif --scenario-var AR_var \
-    --output figures/AR_comparison.png
-
-# Generate the 3-panel spatial saturation-frequency map
-python -m hydroterrain spatial-map \
-    --scenario-unif AR_unif --scenario-var AR_var \
-    --output figures/AR_spatial_freq.png
-
-# Compare soil-depth INPUT maps (uniform vs PNNL-coevolved)
-python -m hydroterrain soildepth-map \
-    --path-unif /path/to/soildepth_uniform_2.0m.bin \
-    --path-var  /path/to/soildepth.bin \
-    --basin-from-scenario AR_var \
-    --output figures/AR_soildepth.png
-
-# Run the HPC kernel benchmark
-python -m benchmarks.bench_saturation_freq
+python -m pytest        # 75 tests, ~2 s
 ```
 
-## CLI subcommands
-
-| Command | What it does |
-|---|---|
-| `inspect` | Dump summary stats for one scenario (path validation, range, sample values). |
-| `compare` | 4-panel time-series figure: FDC, hysteresis, saturation extent, water balance. |
-| `spatial-map` | 3-panel spatial figure: uniform freq, variable freq, difference map. |
-| `soildepth-map` | 3-panel comparison of soil-depth INPUTS (uniform vs PNNL-coevolved). |
-
-Both invocation styles work:
+The CLI exposes four subcommands:
 
 ```bash
-python -m hydroterrain inspect --scenario AR_unif      # ← preferred
-python -m hydroterrain.cli inspect --scenario AR_unif  # ← also fine
-hydroterrain inspect --scenario AR_unif                # ← console script
+python -m hydroterrain inspect       --scenario AR_unif
+python -m hydroterrain compare       --scenario-unif AR_unif --scenario-var AR_var
+python -m hydroterrain spatial-map   --scenario-unif AR_unif --scenario-var AR_var
+python -m hydroterrain soildepth-map --path-unif <…> --path-var <…> \
+                                     --basin-from-scenario AR_var
 ```
 
-## Configuration
+All three invocation styles work: `python -m hydroterrain ...`, `python -m hydroterrain.cli ...`, and the installed console script `hydroterrain ...`.
 
-Scenarios are declared in `scenarios.yaml`:
+Scenarios are declared in `scenarios.yaml`. No paths are hardcoded in source — adding a new scenario is a YAML edit, not a code change.
 
 ```yaml
 project_root: /Users/.../SEED
@@ -87,44 +47,26 @@ scenarios:
     output_dir: runs/AR_var
     prefix: AR_Svar
     grid: {ny: 55, nx: 72}
-  ...
 ```
 
-No paths are hardcoded in source — adding a new scenario is a YAML
-edit, not a code change.
-
-## Project layout
+## Layout
 
 ```
-SEED/
-├── hydroterrain/
-│   ├── config.py              Scenario dataclass + YAML loader
-│   ├── cli.py                 inspect / compare / spatial-map subcommands
-│   ├── __main__.py            python -m hydroterrain entry point
-│   ├── io/
-│   │   ├── timeseries.py      Aggregated, saturation, Stream.Flow
-│   │   └── spatial.py         Map.Soil.TableDepth.bin reader
-│   ├── diagnostics/
-│   │   ├── water_balance.py   Monthly P/ET/Q + runoff ratio
-│   │   ├── fdc.py             Empirical flow duration curve
-│   │   └── hysteresis.py      Storage-discharge pairs + storm extraction
-│   ├── spatial/
-│   │   └── saturation_freq.py 3 equivalent kernels: loop, numpy, numba
-│   └── figures/
-│       ├── comparison.py      4-panel time-series figure
-│       ├── spatial_map.py     3-panel spatial figure
-│       └── obs_comparison.py  STUB: post-course manuscript work
-├── tests/                     66 pytest tests, 5 modules
-├── benchmarks/                bench_saturation_freq.py + results.json
-├── slurm/                     spatial_maps.sh (DCC deployment)
-├── docs/
-│   ├── profiling_note.md      HPC story for the report
-│   ├── REPORT_outline.md      Final report scaffold
-│   └── source/                Sphinx config (optional)
-├── runs/                      DHSVM outputs (4 scenarios)
-├── runs_setup/                DHSVM .dhs configs + run_all.sh
-├── scenarios.yaml             Declarative scenario config
-└── pyproject.toml             v0.3.0 + [dev] + [hpc] extras
+hydroterrain/        the package
+  io/                three text readers + binary cube reader + soil-depth reader
+  diagnostics/       water balance, FDC, storage-discharge hysteresis
+  spatial/           saturation-frequency reduction (3 equivalent kernels)
+  figures/           4-panel comparison, 3-panel spatial map, soil-depth map
+  cli.py             argparse subcommands
+  config.py          Scenario dataclass + YAML loader
+tests/               75 pytest cases across 6 modules, all synthetic fixtures
+benchmarks/          saturation-frequency kernel benchmark + JSON results
+slurm/               SLURM batch script for Duke Compute Cluster
+runs/                DHSVM outputs for the four scenarios in this study
+runs_setup/          DHSVM .dhs configs + run script
+figures/             generated figures (PNG)
+scenarios.yaml       declarative scenario registry
+pyproject.toml       v0.4.0, optional [dev] and [hpc] extras
 ```
 
 ## Tests
@@ -133,62 +75,36 @@ SEED/
 python -m pytest
 ```
 
-| Module | Count | Coverage |
-|---|---|---|
-| `test_config.py` | 12 | Scenario dataclass + YAML loader |
-| `test_io_timeseries.py` | 13 | Three text-format readers, date parsing |
-| `test_io_spatial.py` | 8 | Binary map reader, mask, grid mismatch |
-| `test_diagnostics.py` | 16 | Water balance, FDC, hysteresis, storms |
-| `test_spatial.py` | 17 | Kernel correctness + cross-impl equivalence |
-| **Total** | **66** | |
+All 75 tests pass on a clean checkout. The suite is built around synthetic fixtures (`tmp_path` plus hand-built numpy arrays) so it runs identically without access to real DHSVM outputs.
 
-All tests use synthetic fixtures — none depends on real DHSVM outputs
-being present, which makes the suite portable across machines and CI.
+The most important property tested: the three saturation-frequency implementations (naive Python loop, vectorized NumPy, Numba `@njit(parallel=True)`) produce numerically identical output under random inputs. This equivalence is what licenses the benchmark numbers below.
 
 ## Performance
 
-The saturation-frequency kernel is the only computationally intensive
-operation. Three equivalent implementations are provided
-(verified by `tests/test_spatial.py`):
+The saturation-frequency reduction is the only computationally significant operation. Three implementations share signatures and a runtime dispatcher selects among them; the dispatcher falls back to the NumPy implementation if Numba is not installed.
 
-| Implementation | Use case |
-|---|---|
-| `compute_saturation_frequency_pure_numpy` | default, fastest for small cubes |
-| `compute_saturation_frequency_numba` | `@njit(parallel=True)`, scales with workload |
-| `compute_saturation_frequency_loop_python` | benchmark baseline only |
+Best-of-three timings on Apple Silicon, 8 threads, JIT-cached:
 
-Measured on Apple Silicon, 8 threads (best of 3 trials, JIT-cached):
+| Workload                           | numpy   | numba   | speedup |
+| ---------------------------------- | ------- | ------- | ------- |
+| small  (T=12,    55×72,   0.2 MB) | 0.05 ms | 0.03 ms | 1.65×  |
+| medium (T=10000, 55×72,   158 MB) | 33 ms   | 18 ms   | 1.81×  |
+| large  (T=5000,  200×300, 1.2 GB) | 265 ms  | 92 ms   | 2.88×  |
 
-| Workload | Cube size | numpy | numba | speedup |
-|---|---|---|---|---|
-| small (T=12, 55×72) | 0.2 MB | 0.05 ms | 0.03 ms | 1.65× |
-| medium (T=10 000, 55×72) | 158 MB | 33 ms | 18 ms | 1.81× |
-| large (T=5 000, 200×300) | 1.2 GB | 265 ms | 92 ms | **2.88×** |
+The naive Python loop is \~123× slower than NumPy on the medium workload. The dominant gain is vectorization, not parallelism; Numba adds a further 1.6–2.9× depending on cube size, which grows as the per-thread workload amortizes the cost of spawning threads.
 
-vs. naive Python loop on the medium workload: **122.9× slower than
-numpy**, **~225× slower than numba**. Full analysis in
-[`docs/profiling_note.md`](docs/profiling_note.md).
-
-## DCC deployment
+## Cluster
 
 ```bash
 sbatch slurm/spatial_maps.sh
 ```
 
-The SLURM script provisions 8 CPUs, exports `NUMBA_NUM_THREADS`,
-and runs both spatial-map generation + benchmark on the cluster.
+Provisions 8 CPUs, exports `NUMBA_NUM_THREADS=$SLURM_CPUS_PER_TASK`, and runs `spatial-map` for both basins.
 
-## Future work (post-course, manuscript phase)
+## Companion repository
 
-API stubs are already in place for:
-
-1. **Observed-vs-simulated FDC overlay** — `figures/obs_comparison.py`
-2. **Burn-severity zonal stats** — extension to `spatial/`
-3. **TWI-based independent reference** for saturation patterns
-4. **Multi-threshold spatial diagnostic** (z ≤ 0.05, 0.5, 1.0 m)
-
-See `figures/obs_comparison.py` docstring for the planned API.
+DHSVM input preparation (DEM → stream network → binary inputs) lives in a sibling repository: [https://github.com/waveletswave/DHSVM\_Stream\_Toolkit\_ThatWorks](https://github.com/waveletswave/DHSVM_Stream_Toolkit_ThatWorks). That repository is being migrated from a QGIS Python Console workflow to a HPC-deployable standalone CLI; details are in its `MIGRATION_LOG.md`.
 
 ## License
 
-MIT. DHSVM is from PNNL; underlying physics from Wigmosta et al. (1994).
+MIT. DHSVM is from PNNL; underlying physics from Wigmosta, Vail, & Lettenmaier (1994).

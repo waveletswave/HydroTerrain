@@ -39,3 +39,7 @@ runs_outputs/
 # ---- Mac thumbnails / metadata in figures ----
 figures/.DS_Store
 figures/**/.DS_Store
+
+# Working notes / outline scaffolds (kept local, not tracked)
+REPORT_outline.md
+docs/
